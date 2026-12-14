@@ -1,0 +1,13 @@
+// Cloudflare deploy config. See docs/deploy.md.
+// The site is static: Cloudflare just serves the files Astro builds into dist/.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Becomes part of your free address: <name>.<your-account>.workers.dev
+  // Use lowercase letters, numbers and dashes.
+  "name": "my-wd27-site",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

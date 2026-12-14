@@ -1,0 +1,151 @@
+---
+// CHAPTER TEMPLATE
+// How every chapter looks. One template, many chapters: the content
+// comes from src/content/chapters/*.md, the design lives here.
+import { Picture } from 'astro:assets';
+import { getEntries, type CollectionEntry } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import ObjectCard from '@components/ObjectCard.astro';
+
+interface Props {
+  chapter: CollectionEntry<'chapters'>;
+  prev?: CollectionEntry<'chapters'>;
+  next?: CollectionEntry<'chapters'>;
+}
+
+const { chapter, prev, next } = Astro.props;
+const { title, subtitle, cover, coverAlt } = chapter.data;
+
+// Turn the list of object names in the frontmatter into the actual objects
+const objects = await getEntries(chapter.data.objects);
+---
+
+<BaseLayout title={title} description={subtitle}>
+  <article class="chapter">
+    <header class="chapter-header wrapper">
+      <p class="eyebrow">פרק {chapter.data.order}</p>
+      <h1>{title}</h1>
+      {subtitle && <p class="subtitle">{subtitle}</p>}
+    </header>
+
+    <!-- <Picture> also creates modern formats (avif/webp) with a jpg fallback -->
+    <Picture
+      class="cover"
+      src={cover}
+      alt={coverAlt}
+      formats={['avif', 'webp']}
+      widths={[800, 1600, 2400]}
+      sizes="100vw"
+      loading="eager"
+    />
+
+    <div class="wrapper body">
+      <div class="prose reveal">
+        <slot />
+      </div>
+
+      {
+        objects.length > 0 && (
+          <section class="objects reveal" aria-labelledby="objects-heading">
+            <h2 id="objects-heading">בפרק הזה</h2>
+            <div class="grid">
+              {objects.map((object) => (
+                <ObjectCard object={object} />
+              ))}
+            </div>
+          </section>
+        )
+      }
+    </div>
+
+    <nav class="wrapper pager" aria-label="ניווט בין פרקים">
+      {prev && <a rel="prev" href={`/chapters/${prev.id}/`}>→ {prev.data.title}</a>}
+      {next && <a rel="next" href={`/chapters/${next.id}/`}>{next.data.title} ←</a>}
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  .chapter-header {
+    padding-block: var(--space-2xl) var(--space-l);
+  }
+
+  .eyebrow {
+    color: var(--color-accent);
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+
+  .subtitle {
+    font-size: var(--step-1);
+    color: var(--color-text-muted);
+    margin-block-start: var(--space-xs);
+  }
+
+  .cover {
+    inline-size: 100%;
+    max-block-size: 80vh;
+    object-fit: cover;
+  }
+
+  .body {
+    display: grid;
+    gap: var(--space-2xl);
+    padding-block: var(--space-2xl);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+    gap: var(--space-l);
+    margin-block-start: var(--space-m);
+  }
+
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--step-1);
+  }
+
+  /* The next link stays at the end even when there's no previous link */
+  .pager [rel='next'] {
+    margin-inline-start: auto;
+  }
+
+  /* Scroll reveal: the starting state only applies once JS has run
+     (the .js class), so without JS everything is simply visible. */
+  :global(.js) .reveal {
+    opacity: 0;
+    translate: 0 2rem;
+    transition:
+      opacity var(--duration-m) var(--ease-out),
+      translate var(--duration-m) var(--ease-out);
+  }
+
+  :global(.js) .reveal.is-visible {
+    opacity: 1;
+    translate: 0 0;
+  }
+</style>
+
+<script>
+  // CLIENT-SIDE JAVASCRIPT
+  // Everything above the <script> runs once, at build time, on your computer.
+  // This script runs in the visitor's browser. Astro bundles it automatically.
+  document.documentElement.classList.add('js');
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      }
+    },
+    { threshold: 0.15 },
+  );
+
+  document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+</script>

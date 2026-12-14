@@ -1,0 +1,75 @@
+/*
+  DESIGN TOKENS
+  -------------
+  The single source of truth for the visual language of the site.
+  These should mirror the variables in your Figma file
+  (Figma → Local variables). Same names, same values.
+
+  Rule: everywhere else in the CSS, use var(--token-name).
+  No raw hex colors, font sizes or pixel spacings outside this file.
+
+  Two layers:
+  1. Primitives – the raw palette and scale (what the values ARE)
+  2. Semantic   – what the values are FOR (text, background, accent…)
+  Components use the semantic layer, so a re-theme means changing
+  only a few lines here.
+*/
+
+:root {
+  /* ---------- 1. Primitives ---------- */
+
+  /* Colors */
+  --color-ink-900: #161616;
+  --color-ink-600: #555250;
+  --color-paper-50: #faf8f4;
+  --color-paper-200: #ebe6dd;
+  --color-accent-500: #d4472f;
+
+  /* Type families
+     To use your own fonts: put the files in public/fonts/,
+     add @font-face rules in global.css, and change these stacks. */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', 'Noto Sans Hebrew', Arial, sans-serif;
+  --font-serif: 'Frank Ruhl Libre', 'Times New Roman', serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Fluid type scale: each step grows smoothly between a small and a
+     large screen. clamp(min, preferred, max). */
+  --step--1: clamp(0.83rem, 0.8rem + 0.15vw, 0.94rem);
+  --step-0: clamp(1rem, 0.95rem + 0.25vw, 1.15rem);
+  --step-1: clamp(1.25rem, 1.15rem + 0.5vw, 1.55rem);
+  --step-2: clamp(1.56rem, 1.35rem + 1vw, 2.2rem);
+  --step-3: clamp(1.95rem, 1.6rem + 1.75vw, 3.2rem);
+  --step-4: clamp(2.44rem, 1.8rem + 3.2vw, 5rem);
+
+  /* Spacing scale */
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-s: 1rem;
+  --space-m: 1.5rem;
+  --space-l: 2rem;
+  --space-xl: 3rem;
+  --space-2xl: 5rem;
+  --space-3xl: 8rem;
+
+  /* Layout */
+  --measure: 65ch; /* comfortable line length for reading */
+  --page-max: 80rem;
+  --gutter: clamp(1rem, 4vw, 3rem);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-s: 150ms;
+  --duration-m: 400ms;
+
+  /* ---------- 2. Semantic ---------- */
+  --color-bg: var(--color-paper-50);
+  --color-bg-subtle: var(--color-paper-200);
+  --color-text: var(--color-ink-900);
+  --color-text-muted: var(--color-ink-600);
+  --color-accent: var(--color-accent-500);
+  --color-border: var(--color-ink-900);
+
+  --font-body: var(--font-sans);
+  --font-heading: var(--font-sans);
+}

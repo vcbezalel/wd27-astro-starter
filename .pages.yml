@@ -1,0 +1,47 @@
+# Pages CMS configuration – https://pagescms.org/docs/
+# This file does nothing until you connect the repository at app.pagescms.org
+# (see docs/cms.md). It gives a friendly editing interface for the same
+# Markdown files in src/content/ – every save becomes a Git commit.
+#
+# Keep it in sync with src/content.config.ts: when you add a field to a
+# schema there, add it here too.
+
+media:
+  input: src/assets/media
+  output: "@assets/media"
+
+content:
+  - name: chapters
+    label: פרקים
+    type: collection
+    path: src/content/chapters
+    view:
+      fields: [title, order, draft]
+    fields:
+      - { name: title, label: כותרת, type: string, required: true }
+      - { name: subtitle, label: כותרת משנה, type: string }
+      - { name: order, label: סדר, type: number, required: true }
+      - { name: cover, label: תמונה ראשית, type: image, required: true }
+      - { name: coverAlt, label: תיאור התמונה (alt), type: string, required: true }
+      - name: objects
+        label: אובייקטים בפרק
+        description: שמות קבצי האובייקטים, בלי .md (למשל vessel)
+        type: string
+        list: true
+      - { name: draft, label: טיוטה, type: boolean, default: false }
+      - { name: body, label: טקסט, type: rich-text }
+
+  - name: objects
+    label: אובייקטים
+    type: collection
+    path: src/content/objects
+    view:
+      fields: [title, year]
+    fields:
+      - { name: title, label: שם, type: string, required: true }
+      - { name: maker, label: יוצר/ת, type: string }
+      - { name: year, label: שנה, type: string }
+      - { name: image, label: תמונה, type: image, required: true }
+      - { name: imageAlt, label: תיאור התמונה (alt), type: string, required: true }
+      - { name: credit, label: קרדיט, type: string }
+      - { name: body, label: תיאור, type: rich-text }

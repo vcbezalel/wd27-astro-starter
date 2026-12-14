@@ -1,0 +1,89 @@
+---
+// HOME PAGE – src/pages/index.astro becomes "/".
+// Every .astro file in src/pages/ is a page; its path is its URL.
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { site } from '../site.config';
+
+const chapters = (await getCollection('chapters', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const first = chapters[0];
+---
+
+<BaseLayout>
+  <section class="intro wrapper">
+    <h1>{site.title}</h1>
+    <p class="lede">{site.description}</p>
+    {first && <a class="start" href={`/chapters/${first.id}/`}>להתחיל ←</a>}
+  </section>
+
+  <section class="wrapper" aria-labelledby="chapters-heading">
+    <h2 id="chapters-heading" class="visually-hidden">פרקים</h2>
+    <ol class="chapters">
+      {
+        chapters.map((chapter) => (
+          <li>
+            <a href={`/chapters/${chapter.id}/`}>
+              <span class="num">{chapter.data.order}</span>
+              <span class="title">{chapter.data.title}</span>
+              {chapter.data.subtitle && <span class="sub">{chapter.data.subtitle}</span>}
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+</BaseLayout>
+
+<style>
+  .intro {
+    padding-block: var(--space-3xl) var(--space-2xl);
+  }
+
+  .lede {
+    font-size: var(--step-2);
+    max-inline-size: 30ch;
+    margin-block: var(--space-m) var(--space-l);
+  }
+
+  .start {
+    display: inline-block;
+    padding: var(--space-xs) var(--space-l);
+    border: 2px solid currentColor;
+    border-radius: 999px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .chapters {
+    padding: 0;
+    list-style: none;
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  .chapters a {
+    display: grid;
+    grid-template-columns: 3ch 1fr;
+    gap: 0 var(--space-m);
+    padding-block: var(--space-m);
+    border-block-end: 1px solid var(--color-border);
+    text-decoration: none;
+  }
+
+  .num {
+    grid-row: span 2;
+    color: var(--color-accent);
+    font-size: var(--step-2);
+    font-weight: 700;
+  }
+
+  .title {
+    font-size: var(--step-2);
+    font-weight: 700;
+  }
+
+  .sub {
+    color: var(--color-text-muted);
+  }
+</style>

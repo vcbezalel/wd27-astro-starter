@@ -1,0 +1,56 @@
+---
+// A COMPONENT: a reusable piece of UI with its own props, markup and styles.
+// Used in ChapterLayout, but could be used anywhere.
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  object: CollectionEntry<'objects'>;
+}
+
+const { object } = Astro.props;
+const { title, maker, year, image, imageAlt } = object.data;
+---
+
+<article class="object-card">
+  <a href={`/objects/${object.id}/`}>
+    <!--
+      <Image> resizes and compresses the picture at build time and adds
+      width/height so the page doesn't jump while loading.
+    -->
+    <Image src={image} alt={imageAlt} widths={[400, 800]} sizes="(min-width: 50rem) 25vw, 50vw" />
+    <h3>{title}</h3>
+  </a>
+  {
+    (maker || year) && (
+      <p class="meta">
+        {maker}
+        {maker && year && ', '}
+        {/* <bdi> isolates the year's direction, so "1920–1925" isn't flipped in RTL */}
+        {year && <bdi>{year}</bdi>}
+      </p>
+    )
+  }
+</article>
+
+<style>
+  .object-card a {
+    text-decoration: none;
+  }
+
+  img {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    margin-block-end: var(--space-2xs);
+    background: var(--color-bg-subtle);
+  }
+
+  h3 {
+    font-size: var(--step-0);
+  }
+
+  .meta {
+    color: var(--color-text-muted);
+    font-size: var(--step--1);
+  }
+</style>

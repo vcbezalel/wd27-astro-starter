@@ -1,0 +1,94 @@
+---
+// OBJECT TEMPLATE – one page per object.
+// Small enough to keep the layout inside the page file. When a template
+// grows, move it to src/layouts/ like ChapterLayout.
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const objects = await getCollection('objects');
+  return objects.map((object) => ({ params: { id: object.id }, props: { object } }));
+}
+
+const { object } = Astro.props;
+const { title, maker, year, image, imageAlt, credit } = object.data;
+const { Content } = await render(object);
+
+// Which chapters mention this object? (a "reverse" relationship)
+const chapters = (await getCollection('chapters')).filter((c) =>
+  c.data.objects.some((ref) => ref.id === object.id),
+);
+---
+
+<BaseLayout title={title}>
+  <article class="object wrapper">
+    <figure>
+      <Image src={image} alt={imageAlt} widths={[800, 1600]} sizes="(min-width: 60rem) 60vw, 100vw" />
+      {credit && <figcaption>{credit}</figcaption>}
+    </figure>
+
+    <div class="info">
+      <h1>{title}</h1>
+      <dl>
+        {maker && (<><dt>יוצר/ת</dt><dd>{maker}</dd></>)}
+        {year && (<><dt>שנה</dt><dd><bdi>{year}</bdi></dd></>)}
+      </dl>
+      <div class="prose"><Content /></div>
+
+      {
+        chapters.length > 0 && (
+          <p class="appears-in">
+            מופיע בפרק:{' '}
+            {chapters.map((c, i) => (
+              <>
+                {i > 0 && ', '}
+                <a href={`/chapters/${c.id}/`}>{c.data.title}</a>
+              </>
+            ))}
+          </p>
+        )
+      }
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .object {
+    display: grid;
+    gap: var(--space-xl);
+    padding-block: var(--space-2xl);
+  }
+
+  @media (min-width: 60rem) {
+    .object {
+      grid-template-columns: 3fr 2fr;
+      align-items: start;
+    }
+  }
+
+  figcaption {
+    margin-block-start: var(--space-2xs);
+    color: var(--color-text-muted);
+    font-size: var(--step--1);
+  }
+
+  h1 {
+    font-size: var(--step-3);
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: var(--space-3xs) var(--space-s);
+    margin-block: var(--space-m);
+  }
+
+  dt {
+    color: var(--color-text-muted);
+  }
+
+  .appears-in {
+    margin-block-start: var(--space-l);
+  }
+</style>

@@ -1,0 +1,25 @@
+---
+// A DYNAMIC ROUTE: the [id] in the file name means "one page per chapter".
+// getStaticPaths tells Astro which pages to build; the URL comes from the
+// file name of each chapter (01-opening.md → /chapters/01-opening/).
+import { getCollection, render } from 'astro:content';
+import ChapterLayout from '@layouts/ChapterLayout.astro';
+
+export async function getStaticPaths() {
+  const chapters = (await getCollection('chapters', ({ data }) => !data.draft)).sort(
+    (a, b) => a.data.order - b.data.order,
+  );
+
+  return chapters.map((chapter, i) => ({
+    params: { id: chapter.id },
+    props: { chapter, prev: chapters[i - 1], next: chapters[i + 1] },
+  }));
+}
+
+const { chapter, prev, next } = Astro.props;
+const { Content } = await render(chapter);
+---
+
+<ChapterLayout chapter={chapter} prev={prev} next={next}>
+  <Content />
+</ChapterLayout>
